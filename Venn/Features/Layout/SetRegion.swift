@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum TaskType: Int, CaseIterable {
+enum TaskType: Int, CaseIterable, Codable {
     case earnsMoney
     case passion
     case resources

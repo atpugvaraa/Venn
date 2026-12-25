@@ -100,7 +100,6 @@ struct AddTaskSheet: View {
             taskType = next
         } else {
             let task = TaskItem(
-                id: UUID().hashValue,
                 task: taskContent,
                 answers: answers
             )

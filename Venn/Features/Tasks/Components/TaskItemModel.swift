@@ -7,8 +7,8 @@
 
 import Foundation
 
-struct TaskItem: Hashable {
-    var id: Int
+struct TaskItem: Hashable, Codable {
+    var id = UUID()
     var task: String
     var answers: [TaskType: Bool]
 }
@@ -19,6 +19,34 @@ extension TaskItem {
             guard answer.value else { return mask }
             
             return mask | (1 << answer.key.rawValue)
+        }
+    }
+}
+
+/// Saves the task list as a JSON file on the device.
+/// New stored properties must be optional, or older saved files stop loading.
+extension [TaskItem] {
+    private static var fileURL: URL {
+        .applicationSupportDirectory.appending(path: "tasks.json")
+    }
+
+    static func load() -> Self {
+        guard let data = try? Data(contentsOf: fileURL) else { return [] }
+
+        do {
+            return try JSONDecoder().decode(Self.self, from: data)
+        } catch {
+            assertionFailure("Could not read saved tasks: \(error)")
+            return []
+        }
+    }
+
+    func save() {
+        do {
+            try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
+            try JSONEncoder().encode(self).write(to: Self.fileURL, options: .atomic)
+        } catch {
+            assertionFailure("Could not save tasks: \(error)")
         }
     }
 }

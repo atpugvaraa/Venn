@@ -12,7 +12,7 @@ struct ContentView: View {
     @State private var expansionState: ExpandState = .collapsed
     @State private var showAddTaskSheet: Bool = false
     
-    @State private var tasks: [TaskItem] = []
+    @State private var tasks: [TaskItem] = .load()
     @State private var taskToComplete: TaskItem?
     
     var body: some View {
@@ -27,6 +27,9 @@ struct ContentView: View {
         .gesture(stateGesture)
         .sensoryFeedback(.impact, trigger: expansionState)
         .animation(.smooth, value: expansionState)
+        .onChange(of: tasks) {
+            tasks.save()
+        }
         .sheet(isPresented: $showAddTaskSheet) {
             AddTaskSheet(showAddTaskSheet: $showAddTaskSheet) { task in
                 tasks.append(task)
