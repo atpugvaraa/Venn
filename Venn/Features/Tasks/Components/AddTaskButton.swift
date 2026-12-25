@@ -12,20 +12,27 @@ struct AddTaskButton: View {
     
     var body: some View {
         if #available(iOS 26.0, *) {
-            Button {
-                // open add task sheet
-                // have the task sheet have a small example
-                showAddTaskSheet.toggle()
-            } label: {
-                Text("Add Task")
-                    .font(.title2)
-                    .fontWeight(.semibold)
-                    .frame(height: 48)
-            }
-            .buttonSizing(.flexible)
-            .buttonStyle(.glass)
+            button
+                .buttonSizing(.flexible)
+                .buttonStyle(.glass)
         } else {
-            // Fallback on earlier versions
+            button
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .tint(.primary)
+        }
+    }
+
+    private var button: some View {
+        Button {
+            // open add task sheet
+            // have the task sheet have a small example
+            showAddTaskSheet.toggle()
+        } label: {
+            Text("Add Task")
+                .font(.title2)
+                .fontWeight(.semibold)
+                .frame(maxWidth: .infinity, minHeight: 48)
         }
     }
 }
