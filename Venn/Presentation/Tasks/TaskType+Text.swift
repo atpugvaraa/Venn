@@ -1,19 +1,9 @@
 //
-//  TaskType.swift
+//  TaskType+Text.swift
 //  Venn
 //
-//  Created by Aarav Gupta on 18/07/26.
-//
 
-/// The four questions. Raw values are saved to disk and used as bit positions, so don't reorder.
-enum TaskType: Int, CaseIterable, Codable, Identifiable {
-    case earnsMoney
-    case passion
-    case resources
-    case helpful
-
-    var id: Self { self }
-
+extension TaskType {
     var title: String {
         switch self {
         case .earnsMoney: "Money"
@@ -30,5 +20,13 @@ enum TaskType: Int, CaseIterable, Codable, Identifiable {
         case .resources: "Do you have the resources for this task?"
         case .helpful: "Does this task help you or others?"
         }
+    }
+}
+
+extension TaskItem {
+    /// The "yes" answers in words, e.g. "Money, Helpful".
+    var summary: String {
+        let yes = TaskType.allCases.filter { answers[$0] == true }
+        return yes.isEmpty ? "None of the four" : yes.map(\.title).joined(separator: ", ")
     }
 }

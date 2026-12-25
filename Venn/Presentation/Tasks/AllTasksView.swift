@@ -8,9 +8,10 @@
 import SwiftUI
 
 struct AllTasksView: View {
-    @Binding var tasks: [TaskItem]
+    let tasks: [TaskItem]
     let onComplete: (TaskItem) -> Void
     let onEdit: (TaskItem) -> Void
+    let onDelete: (TaskItem) -> Void
 
     var body: some View {
         if tasks.isEmpty {
@@ -21,12 +22,12 @@ struct AllTasksView: View {
                     TaskCard(task: task, onComplete: { onComplete(task) }, onEdit: { onEdit(task) })
                         .listRowBackground(Color.clear)
                         .swipeActions {
-                            Button("Delete", role: .destructive) { delete(task) }
+                            Button("Delete", role: .destructive) { onDelete(task) }
                             Button("Edit") { onEdit(task) }
                         }
                         .contextMenu {
                             Button("Edit", systemImage: "pencil") { onEdit(task) }
-                            Button("Delete", systemImage: "trash", role: .destructive) { delete(task) }
+                            Button("Delete", systemImage: "trash", role: .destructive) { onDelete(task) }
                         }
                 }
             }
@@ -34,20 +35,14 @@ struct AllTasksView: View {
             .scrollContentBackground(.hidden)
         }
     }
-
-    private func delete(_ task: TaskItem) {
-        withAnimation(.smooth) {
-            tasks.removeAll { $0.id == task.id }
-        }
-    }
 }
 
 #Preview {
-    @Previewable
-    @State var tasks: [TaskItem] = [
-        .init(task: "Make the add task sheet", answers: [.passion: true]),
-        .init(task: "Make the task item card", answers: [:]),
-    ]
-
-    AllTasksView(tasks: $tasks, onComplete: { _ in }, onEdit: { _ in })
+    AllTasksView(
+        tasks: [
+            .init(task: "Make the add task sheet", answers: [.passion: true]),
+            .init(task: "Make the task item card", answers: [:]),
+        ],
+        onComplete: { _ in }, onEdit: { _ in }, onDelete: { _ in }
+    )
 }

@@ -13,8 +13,8 @@ struct InfoView: View {
             List {
                 Section("How it works") {
                     Text("Add a task and answer four questions: money, passion, resources and helpfulness.")
-                    Text("The task appears where its \"yes\" petals overlap. The closer to the middle, the more it has going for it.")
-                    Text("Tap a dot to complete a task. Swipe up to see the list.")
+                    Text("The task appears where its \"yes\" circles overlap. A ring marks the two pairs that circles can't overlap on their own.")
+                    Text("Tap a dot to complete a task. Swipe up to add one, and up again to see the list.")
                 }
 
                 Section("Privacy") {

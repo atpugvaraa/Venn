@@ -1,16 +1,14 @@
-//import Atoms
-//import SwiftData
 import SwiftUI
 
 @main
 struct VennApp: App {
+    /// The one place that picks concrete types and wires the layers together.
+    @State private var board = BoardViewModel(repository: FileTaskRepository())
+
     var body: some Scene {
         WindowGroup {
-//            AtomRoot {
-            ContentView()
+            ContentView(board: board)
                 .preferredColorScheme(.dark)
-//            }
         }
-//        .modelContainer(for: VennTask.self)
     }
 }

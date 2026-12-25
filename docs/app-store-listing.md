@@ -32,7 +32,7 @@ Add a task and answer four quick questions:
 - Do you have the resources for it?
 - Does it help you or others?
 
-Your task lands on a four-set Venn diagram, right where your answers overlap. The closer to the middle, the more it has going for it.
+Your task lands on a Venn diagram of four circles, placed by your answers. The closer to the middle, the more it has going for it.
 
 - See all your priorities at a glance
 - Tap a dot to complete a task
