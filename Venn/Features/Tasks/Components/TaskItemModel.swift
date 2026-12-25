@@ -7,13 +7,19 @@
 
 import Foundation
 
-struct TaskItem: Hashable, Codable {
+struct TaskItem: Hashable, Codable, Identifiable {
     var id = UUID()
     var task: String
     var answers: [TaskType: Bool]
 }
 
 extension TaskItem {
+    /// The "yes" answers in words, e.g. "Money, Helpful".
+    var summary: String {
+        let yes = TaskType.allCases.filter { answers[$0] == true }
+        return yes.isEmpty ? "None of the four" : yes.map(\.title).joined(separator: ", ")
+    }
+
     var regionMask: Int {
         answers.reduce(0) { mask, answer in
             guard answer.value else { return mask }

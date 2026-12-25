@@ -8,104 +8,74 @@
 import SwiftUI
 
 struct VennDiagram: View {
-    var viewWidth: CGFloat
-    var viewHeight: CGFloat
-    var tasks: [TaskItem]
+    var tasks: [TaskItem] = []
     let onTaskTap: (TaskItem) -> Void
-    
-    var radius: CGFloat
-    var layout: [SetRegion]
-    
-    init(viewWidth: CGFloat, viewHeight: CGFloat, tasks: [TaskItem] = [], radius: CGFloat = 210, onTaskTap: @escaping (TaskItem) -> ()) {
-        self.viewWidth = viewWidth
-        self.viewHeight = viewHeight
-        self.tasks = tasks
-        self.onTaskTap = onTaskTap
-        
-        self.radius = radius
-        self.layout = [
-            .init(center: .init(x: 75, y: 0), radius: radius),
-            .init(center: .init(x: -75, y: 0), radius: radius),
-            .init(center: .init(x: 0, y: 75), radius: radius),
-            .init(center: .init(x: 0, y: -75), radius: radius)
-        ]
-    }
-    
+
     var body: some View {
-        ZStack {
-            ForEach(layout, id: \.self) {
-                draw(set: $0)
+        GeometryReader { geo in
+            // Fit the drawing (about 1 wide, 0.9 tall) into whatever space there is.
+            let unit = min(geo.size.width, geo.size.height / 0.9)
+
+            let onScreen = { (point: CGPoint) in
+                CGPoint(x: geo.size.width / 2 + point.x * unit, y: geo.size.height / 2 + point.y * unit)
             }
-            
-            ForEach(tasks, id: \.id) { task in
-                Circle()
-                    .frame(width: 24, height: 24)
-                    .position(x: viewWidth / 2 + position(for: task).x, y: viewHeight / 2 + position(for: task).y)
-                    .onTapGesture {
-                        onTaskTap(task)
+
+            ZStack {
+                ForEach(VennGeometry.ellipses, id: \.type) { ellipse in
+                    Ellipse()
+                        .fill(.pink.opacity(0.14))
+                        .stroke(.white.opacity(0.85), lineWidth: 2)
+                        .frame(width: VennGeometry.Ellipse.semiMajor * 2 * unit, height: VennGeometry.Ellipse.semiMinor * 2 * unit)
+                        .rotationEffect(.degrees(ellipse.degrees))
+                        .position(onScreen(ellipse.center))
+                        .accessibilityHidden(true)
+
+                    Text(ellipse.type.title)
+                        .font(.footnote.weight(.bold))
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                        .fixedSize()
+                        .position(onScreen(ellipse.labelPosition))
+                        .accessibilityHidden(true)
+                }
+
+                ForEach(placedTasks, id: \.task.id) { placed in
+                    Button {
+                        onTaskTap(placed.task)
+                    } label: {
+                        Circle()
+                            .fill(.yellow)
+                            .stroke(.black.opacity(0.4), lineWidth: 1)
+                            .frame(width: 18, height: 18)
+                            .frame(width: 30, height: 30)
+                            .contentShape(Circle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(placed.task.task). \(placed.task.summary)")
+                    .accessibilityHint("Asks whether this task is completed")
+                    .position(onScreen(placed.point))
+                }
             }
         }
     }
-    
-    func draw(set: SetRegion) -> some View {
-        Circle()
-            .stroke(lineWidth: 3)
-            .frame(width: set.radius, height: set.radius)
-            .position(x: set.center.x + viewWidth / 2, y: set.center.y + viewHeight / 2)
-    }
-    
-    func position(for task: TaskItem) -> CGPoint {
-        switch task.regionMask {
-        case 1:  // Money
-            return CGPoint(x: 0, y: 110)
 
-        case 2:  // Passion
-            return CGPoint(x: 110, y: 0)
+    /// Tasks that share a region take that region's slots in order.
+    private var placedTasks: [(task: TaskItem, point: CGPoint)] {
+        var used: [Int: Int] = [:]
 
-        case 4:  // Resources
-            return CGPoint(x: 0, y: -110)
-
-        case 8:  // Helpful
-            return CGPoint(x: -110, y: 0)
-
-        case 3:  // Money + Passion
-            return CGPoint(x: 70, y: 70)
-
-        case 5:  // Money + Resources
-            return CGPoint(x: 0, y: 55)
-
-        case 9:  // Money + Helpful
-            return CGPoint(x: -70, y: 70)
-
-        case 6:  // Passion + Resources
-            return CGPoint(x: 70, y: -70)
-
-        case 10: // Passion + Helpful
-            return CGPoint(x: 55, y: 0)
-
-        case 12: // Resources + Helpful
-            return CGPoint(x: -70, y: -70)
-
-        case 7, 11, 13, 14: // three-way
-            return CGPoint(x: 0, y: 0)
-
-        case 15: // all four
-            return CGPoint(x: 0, y: 0)
-
-        default:
-            return CGPoint(x: 0, y: 0)
+        return tasks.map { task in
+            let index = used[task.regionMask, default: 0]
+            used[task.regionMask] = index + 1
+            return (task, VennGeometry.slot(mask: task.regionMask, index: index))
         }
     }
 }
 
 #Preview {
-    GeometryReader { geo in
-        let size = geo.size
-        
-        VennDiagram(viewWidth: size.width, viewHeight: size.height) { task in
-            
-        }
-    }
-    .ignoresSafeArea()
+    VennDiagram(tasks: (0..<16).map { mask in
+        TaskItem(task: "Task \(mask)", answers: Dictionary(uniqueKeysWithValues: TaskType.allCases.map {
+            ($0, mask & (1 << $0.rawValue) != 0)
+        }))
+    }) { _ in }
+    .background(.blue.opacity(0.5))
+    .preferredColorScheme(.dark)
 }

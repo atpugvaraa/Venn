@@ -14,93 +14,73 @@ struct AddTaskSheet: View {
     @State private var taskContent = ""
     @State private var taskType: TaskType = .earnsMoney
     @State private var answers: [TaskType: Bool] = [:]
+    @FocusState private var titleFocused: Bool
+    
+    private var title: String {
+        taskContent.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
     
     var body: some View {
-        VStack(spacing: 10) {
-            TextField("Add Task", text: $taskContent, prompt: Text("Write your Task"))
-                .textFieldStyle(.plain)
-                .font(.title3)
-                .fontWeight(.semibold)
-                .frame(height: 28)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background {
-                    RoundedRectangle(cornerRadius: 50)
-                        .fill(.background)
-                }
-                .contentShape(.rect)
-            
-            if !taskContent.isEmpty {
-                Group {
-                    switch taskType {
-                    case .earnsMoney:
-                        Text("Would you earn money from this task?")
-                    case .passion:
-                        Text("Are you passionate about this?")
-                    case .resources:
-                        Text("Do you have the resources for this Task?")
-                    case .helpful:
-                        Text("Does this task help you or others?")
-                    }
-                }
-                .font(.title2)
-                .fontWeight(.semibold)
-                .multilineTextAlignment(.center)
-                .padding(.top)
-                .frame(height: 80)
-                
-                HStack {
-                    Button("No") {
-                        answer(false)
-                    }
-                    .background(
-                        RoundedRectangle(cornerRadius: 24)
-                            .fill(.blue)
-                            .frame(width: 70, height: 36)
-                    )
+        ScrollView {
+            VStack(spacing: 10) {
+                TextField("Add Task", text: $taskContent, prompt: Text("Write your task"))
+                    .textFieldStyle(.plain)
                     .font(.title3)
                     .fontWeight(.semibold)
-                    .contentShape(.rect)
+                    .focused($titleFocused)
+                    .submitLabel(.done)
+                    .padding()
+                    .background {
+                        Capsule()
+                            .fill(.background)
+                    }
+                
+                if !title.isEmpty {
+                    Text(taskType.question)
+                        .font(.title2)
+                        .fontWeight(.semibold)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top)
                     
-                    Spacer()
-                    
-                    Button("Yes") {
-                        answer(true)
+                    HStack(spacing: 32) {
+                        Button("No") {
+                            answer(false)
+                        }
+                        
+                        Button("Yes") {
+                            answer(true)
+                        }
                     }
                     .font(.title3)
                     .fontWeight(.semibold)
-                    .background(
-                        RoundedRectangle(cornerRadius: 24)
-                            .fill(.blue)
-                            .frame(width: 70, height: 36)
-                    )
-                    .contentShape(.rect)
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.large)
+                    .padding(.top)
+                    
+                    Text("\(taskType.rawValue + 1)/\(TaskType.allCases.count)")
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .foregroundStyle(.secondary)
+                        .fontWeight(.semibold)
+                        .font(.caption)
                 }
-                .frame(width: 130)
-                .buttonStyle(.plain)
-                .padding(.top)
-                
-                Spacer()
-                
-                Text("\(taskType.rawValue + 1)/\(TaskType.allCases.count)")
-                    .frame(maxWidth: .infinity, alignment: .bottomTrailing)
-                    .foregroundStyle(.tertiary)
-                    .fontWeight(.semibold)
-                    .font(.caption)
             }
+            .padding()
         }
-        .frame(maxHeight: .infinity, alignment: .top)
-        .padding()
+        .scrollBounceBehavior(.basedOnSize)
+        .onAppear { titleFocused = true }
     }
     
     func answer(_ value: Bool) {
+        titleFocused = false
         answers[taskType] = value
 
         if let next = TaskType(rawValue: taskType.rawValue + 1) {
             taskType = next
         } else {
             let task = TaskItem(
-                task: taskContent,
+                task: title,
                 answers: answers
             )
 

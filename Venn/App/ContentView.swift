@@ -1,32 +1,28 @@
 import SwiftUI
 
-enum ExpandState: Equatable {
-    case collapsed
-    case partial
-    case full
-}
-
 struct ContentView: View {
-    @State private var router = Router()
-    
-    @State private var expansionState: ExpandState = .collapsed
-    @State private var showAddTaskSheet: Bool = false
+    @State private var showTaskList = false
+    @State private var showAddTaskSheet = false
+    @State private var showInfo = false
     
     @State private var tasks: [TaskItem] = .load()
     @State private var taskToComplete: TaskItem?
+    @State private var taskToEdit: TaskItem?
     
     var body: some View {
-        VStack {
+        VStack(spacing: 0) {
             diagram
             
-            expandableTaskPanel
+            if showTaskList {
+                AllTasksView(tasks: $tasks, onComplete: { taskToComplete = $0 }, onEdit: { taskToEdit = $0 })
+                    .frame(maxHeight: .infinity)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            
+            bottomBar
         }
-        .ignoresSafeArea()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .contentShape(Rectangle())
-        .gesture(stateGesture)
-        .sensoryFeedback(.impact, trigger: expansionState)
-        .animation(.smooth, value: expansionState)
+        .sensoryFeedback(.impact, trigger: showTaskList)
+        .animation(.smooth, value: showTaskList)
         .onChange(of: tasks) {
             tasks.save()
         }
@@ -34,8 +30,18 @@ struct ContentView: View {
             AddTaskSheet(showAddTaskSheet: $showAddTaskSheet) { task in
                 tasks.append(task)
             }
-            .presentationDetents([.height(280)])
+            .presentationDetents([.height(320), .large])
             .presentationCornerRadius(50)
+        }
+        .sheet(item: $taskToEdit) { task in
+            EditTaskView(task: task) { edited in
+                if let index = tasks.firstIndex(where: { $0.id == edited.id }) {
+                    tasks[index] = edited
+                }
+            }
+        }
+        .sheet(isPresented: $showInfo) {
+            InfoView()
         }
         .alert("Task Completed?",
                isPresented: Binding(get: {
@@ -60,57 +66,59 @@ struct ContentView: View {
     }
     
     var diagram: some View {
-        GeometryReader { geo in
-            let size = geo.size
+        VennDiagram(tasks: tasks) { task in
+            taskToComplete = task
+        }
+        .overlay(alignment: .bottom) {
+            if tasks.isEmpty && !showTaskList {
+                Text("Add a task and answer four questions\nto see where it lands.")
+                    .multilineTextAlignment(.center)
+                    .font(.callout)
+                    .padding()
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            Button {
+                showInfo = true
+            } label: {
+                Image(systemName: "info.circle")
+                    .font(.title2)
+                    .frame(width: 44, height: 44)
+            }
+            .tint(.white)
+            .padding(.trailing, 8)
+            .accessibilityLabel("About Venn")
+        }
+        .contentShape(.rect)
+        .gesture(listGesture)
+        .background(.blue.opacity(0.5), ignoresSafeAreaEdges: .top)
+    }
+    
+    var bottomBar: some View {
+        HStack {
+            Button {
+                showTaskList.toggle()
+            } label: {
+                Image(systemName: showTaskList ? "chevron.down" : "list.bullet")
+                    .font(.title2)
+                    .frame(width: 56, height: 56)
+                    .contentShape(.rect)
+            }
+            .tint(.primary)
+            .accessibilityLabel(showTaskList ? "Hide task list" : "Show task list")
             
-            VennDiagram(viewWidth: size.width, viewHeight: size.height, tasks: tasks) { task in
-                taskToComplete = task
-            }
+            AddTaskButton(showAddTaskSheet: $showAddTaskSheet)
         }
-        .background(.blue.opacity(0.5))
-        .clipShape(ContainerRelativeShape())
+        .padding([.horizontal, .top])
+        .padding(.bottom, 8)
+        .gesture(listGesture)
     }
     
-    var expandableTaskPanel: some View {
-        Group {
-            if !(expansionState == .collapsed) {
-                VStack {
-                    if expansionState == .full {
-                        AllTasksView(tasks: $tasks)
-                    }
-                    
-                    if expansionState == .partial || expansionState == .full {
-                        AddTaskButton(showAddTaskSheet: $showAddTaskSheet)
-                    }
-                }
-            }
-        }
-        .padding([.horizontal, .bottom])
-        .transition(.move(edge: .bottom))
-    }
-    
-    var stateGesture: some Gesture {
-        DragGesture()
-            .onChanged { value in
-                print(value.translation.height)
-            }
+    /// Swipe up for the task list, swipe down to put it away.
+    var listGesture: some Gesture {
+        DragGesture(minimumDistance: 24)
             .onEnded { value in
-                switch expansionState {
-                case .collapsed:
-                    if value.translation.height < 0 {
-                        expansionState = .partial
-                    }
-                case .partial:
-                    if !tasks.isEmpty && value.translation.height < 0 {
-                        expansionState = .full
-                    } else {
-                        expansionState = .collapsed
-                    }
-                case .full:
-                    if value.translation.height > 0 {
-                        expansionState = .partial
-                    }
-                }
+                showTaskList = value.translation.height < 0
             }
     }
 }
