@@ -7,6 +7,13 @@
 
 import Foundation
 
+enum TaskType: Int, CaseIterable {
+    case earnsMoney
+    case passion
+    case resources
+    case helpful
+}
+
 struct SetRegion: Hashable {
     let center: CGPoint
     let radius: CGFloat

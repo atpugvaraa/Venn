@@ -8,11 +8,7 @@
 import SwiftUI
 
 struct AllTasksView: View {
-    var tasks: [TaskItem] = [
-        .init(id: 1, task: "Make the add task sheet"),
-        .init(id: 2, task: "Make the task item card"),
-        .init(id: 3, task: "Make the all tasks view"),
-    ]
+    @Binding var tasks: [TaskItem]
     
     var body: some View {
         VStack {
@@ -25,5 +21,12 @@ struct AllTasksView: View {
 }
 
 #Preview {
-    AllTasksView()
+    @Previewable
+    @State var tasks: [TaskItem] = [
+        .init(id: 1, task: "Make the add task sheet", answers: [:]),
+        .init(id: 2, task: "Make the task item card", answers: [:]),
+        .init(id: 3, task: "Make the all tasks view", answers: [:]),
+    ]
+    
+    AllTasksView(tasks: $tasks)
 }

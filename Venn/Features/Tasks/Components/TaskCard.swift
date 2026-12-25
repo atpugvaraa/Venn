@@ -15,7 +15,8 @@ struct TaskCard: View {
             Circle()
                 .frame(width: 20, height: 20)
             
-            Text("Task \(task.id): \(task.task)")
+//            Text("Task \(task.id): \(task.task)")
+            Text("Task: \(task.task)")
         }
         .frame(height: 48)
     }

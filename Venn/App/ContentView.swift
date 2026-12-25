@@ -10,6 +10,10 @@ struct ContentView: View {
     @State private var router = Router()
     
     @State private var expansionState: ExpandState = .collapsed
+    @State private var showAddTaskSheet: Bool = false
+    
+    @State private var tasks: [TaskItem] = []
+    @State private var taskToComplete: TaskItem?
     
     var body: some View {
         VStack {
@@ -23,13 +27,42 @@ struct ContentView: View {
         .gesture(stateGesture)
         .sensoryFeedback(.impact, trigger: expansionState)
         .animation(.smooth, value: expansionState)
+        .sheet(isPresented: $showAddTaskSheet) {
+            AddTaskSheet(showAddTaskSheet: $showAddTaskSheet) { task in
+                tasks.append(task)
+            }
+            .presentationDetents([.height(280)])
+            .presentationCornerRadius(50)
+        }
+        .alert("Task Completed?",
+               isPresented: Binding(get: {
+            taskToComplete != nil
+        }, set: { _ in
+            taskToComplete = nil
+        }), presenting: taskToComplete) { task in
+            Button("Yes") {
+                withAnimation(.smooth) {
+                    tasks.removeAll(where: { item in
+                        item.id == task.id
+                    })
+                }
+            }
+            
+            Button("No", role: .cancel) {
+                
+            }
+        } message: { task in
+            Text(task.task)
+        }
     }
     
     var diagram: some View {
         GeometryReader { geo in
             let size = geo.size
             
-            VennDiagram(viewWidth: size.width, viewHeight: size.height)
+            VennDiagram(viewWidth: size.width, viewHeight: size.height, tasks: tasks) { task in
+                taskToComplete = task
+            }
         }
         .background(.blue.opacity(0.5))
         .clipShape(ContainerRelativeShape())
@@ -40,11 +73,11 @@ struct ContentView: View {
             if !(expansionState == .collapsed) {
                 VStack {
                     if expansionState == .full {
-                        AllTasksView()
+                        AllTasksView(tasks: $tasks)
                     }
                     
                     if expansionState == .partial || expansionState == .full {
-                        AddTaskButton()
+                        AddTaskButton(showAddTaskSheet: $showAddTaskSheet)
                     }
                 }
             }
@@ -65,7 +98,7 @@ struct ContentView: View {
                         expansionState = .partial
                     }
                 case .partial:
-                    if value.translation.height < 0 {
+                    if !tasks.isEmpty && value.translation.height < 0 {
                         expansionState = .full
                     } else {
                         expansionState = .collapsed
