@@ -14,11 +14,15 @@ struct ContentView: View {
     @State private var showInfo = false
     @State private var taskToComplete: TaskItem?
     @State private var taskToEdit: TaskItem?
+    /// Yes answers so far for the task being added.
+    @State private var draftMask = 0
     
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     var body: some View {
         ZStack {
+            Color.ground.ignoresSafeArea()
+            
             GeometryReader { screen in
                 panels(topInset: screen.safeAreaInsets.top)
                     .ignoresSafeArea()
@@ -29,8 +33,8 @@ struct ContentView: View {
         .ignoresSafeArea(.keyboard)
         .sensoryFeedback(.impact, trigger: expansionState)
         .animation(.smooth, value: expansionState)
-        .sheet(isPresented: $showAddTaskSheet) {
-            AddTaskSheet { task in
+        .sheet(isPresented: $showAddTaskSheet, onDismiss: { draftMask = 0 }) {
+            AddTaskSheet(onDraft: { draftMask = $0.regionMask }) { task in
                 board.add(task)
                 showAddTaskSheet = false
             }
@@ -109,7 +113,7 @@ struct ContentView: View {
             let inset = isFull ? topInset : 0
             let scale = isFull ? min(1, (geo.size.height - inset) / 480) : 1
             
-            VennDiagram(tasks: board.tasks) { task in
+            VennDiagram(tasks: board.tasks, yesMask: draftMask) { task in
                 taskToComplete = task
             }
             .frame(width: geo.size.width, height: isFull ? 480 : geo.size.height)
@@ -117,7 +121,7 @@ struct ContentView: View {
             .position(x: geo.size.width / 2, y: inset + (geo.size.height - inset) / 2)
         }
         .frame(minHeight: 420)
-        .background(.blue.opacity(0.5))
+        .background(WaterView())
         .clipShape(RoundedRectangle(cornerRadius: 50, style: .continuous))
         .contentShape(.rect)
         .gesture(stateGesture)
@@ -127,11 +131,14 @@ struct ContentView: View {
         Button {
             showInfo = true
         } label: {
-            Image(systemName: "info.circle")
-                .font(.title2)
+            Image(systemName: "info")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Color.ink)
                 .frame(width: 44, height: 44)
+                .contentShape(Circle())
+                .glassControl(.water.opacity(0.35), in: Circle())
         }
-        .tint(.white)
+        .buttonStyle(.plain)
         .padding(.trailing, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
         .accessibilityLabel("About Venn")
@@ -162,5 +169,4 @@ struct ContentView: View {
 
 #Preview {
     ContentView(board: BoardViewModel(repository: FileTaskRepository()))
-        .preferredColorScheme(.dark)
 }

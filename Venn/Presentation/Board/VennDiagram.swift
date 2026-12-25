@@ -10,6 +10,8 @@ import SwiftUI
 struct VennDiagram: View {
     var tasks: [TaskItem] = []
     var showsLabels = false
+    /// Circles to draw solid, as the same bits as `TaskItem.regionMask`.
+    var yesMask = 0
     var onTaskTap: (TaskItem) -> Void = { _ in }
 
     var body: some View {
@@ -19,16 +21,18 @@ struct VennDiagram: View {
             }
 
             ZStack {
-                ForEach(VennGeometry.centers, id: \.type) { circle in
-                    Circle()
-                        .stroke(lineWidth: 3)
-                        .frame(width: VennGeometry.radius * 2, height: VennGeometry.radius * 2)
-                        .position(onScreen(circle.center))
-                        .accessibilityHidden(true)
+                Group {
+                    LotusView()
+                    RingsView(yesMask: yesMask)
+                }
+                .position(onScreen(.zero))
+                .accessibilityHidden(true)
 
-                    if showsLabels {
+                if showsLabels {
+                    ForEach(VennGeometry.centers, id: \.type) { circle in
                         Text(circle.type.title)
-                            .font(.system(size: 17, weight: .bold))
+                            .font(.system(size: 17, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.ink)
                             .position(onScreen(labelPosition(for: circle.type)))
                     }
                 }
@@ -37,8 +41,7 @@ struct VennDiagram: View {
                     Button {
                         onTaskTap(placed.task)
                     } label: {
-                        dot(hasRegion: VennGeometry.hasRegion(placed.task.regionMask))
-                            .frame(width: 24, height: 24)
+                        BeadView(regionMask: placed.task.regionMask)
                             .frame(width: 32, height: 32)
                             .contentShape(Circle())
                     }
@@ -48,17 +51,8 @@ struct VennDiagram: View {
                     .position(onScreen(placed.point))
                 }
             }
-        }
-    }
-
-    /// A ring marks the two combinations that four circles can't draw.
-    @ViewBuilder
-    private func dot(hasRegion: Bool) -> some View {
-        if hasRegion {
-            Circle()
-        } else {
-            Circle()
-                .strokeBorder(lineWidth: 5)
+            // All of it together, so tasks stay inside their circles.
+            .floating()
         }
     }
 
@@ -89,6 +83,5 @@ struct VennDiagram: View {
             ($0, mask & (1 << $0.rawValue) != 0)
         }))
     }, showsLabels: true)
-    .background(.blue.opacity(0.5))
-    .preferredColorScheme(.dark)
+    .background(WaterView().ignoresSafeArea())
 }

@@ -21,34 +21,23 @@ struct AddTaskButton: View {
                     Text("Swipe up")
                         .font(.footnote.weight(.semibold))
                 }
+                .foregroundStyle(Color.ink.opacity(0.85))
                 .opacity(isExpanded ? 0 : 1)
                 .scaleEffect(isExpanded ? 0.6 : 1)
                 
                 Text("Add Task")
                     .font(.title2)
                     .fontWeight(.semibold)
+                    .foregroundStyle(Color.petalInk)
                     .opacity(isExpanded ? 1 : 0)
                     .scaleEffect(isExpanded ? 1 : 0.6)
             }
             .frame(maxWidth: isExpanded ? .infinity : 120, minHeight: 56)
             .contentShape(Capsule())
-            .modifier(CapsuleSurface(isVisible: isExpanded))
+            .glassControl(.petal, in: Capsule(), isVisible: isExpanded)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isExpanded ? "Add Task" : "Show Add Task")
-    }
-}
-
-/// Liquid Glass on iOS 26, a material before it.
-private struct CapsuleSurface: ViewModifier {
-    var isVisible: Bool
-    
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.glassEffect(isVisible ? .regular.interactive() : .identity, in: .capsule)
-        } else {
-            content.background(Capsule().fill(.ultraThinMaterial).opacity(isVisible ? 1 : 0))
-        }
     }
 }
 

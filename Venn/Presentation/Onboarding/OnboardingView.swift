@@ -20,7 +20,8 @@ struct OnboardingView: View {
             content(diagramHeight: screen.size.height * (finished == nil ? 0.31 : 0.5))
         }
         .ignoresSafeArea(.keyboard)
-        .background(Color.blue.opacity(0.25).ignoresSafeArea())
+        .foregroundStyle(Color.ink)
+        .background(WaterView().ignoresSafeArea())
     }
 
     private func content(diagramHeight: CGFloat) -> some View {
@@ -31,7 +32,6 @@ struct OnboardingView: View {
                 Text(finished == nil
                      ? "Name one thing, press done, then watch where your four answers put it."
                      : "Tap a dot when it's done. Swipe up to add more.")
-                    .foregroundStyle(.secondary)
                     .font(.subheadline)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -52,10 +52,12 @@ struct OnboardingView: View {
                 } label: {
                     Text("Start")
                         .font(.title2.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .foregroundStyle(Color.petalInk)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .contentShape(Capsule())
+                        .glassControl(.petal, in: Capsule())
                 }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
+                .buttonStyle(.plain)
                 .padding()
             } else {
                 AddTaskSheet(asksAfterTyping: true, onDraft: { draft = $0 }) { task in
@@ -75,7 +77,6 @@ struct OnboardingView: View {
                 Button("Skip") {
                     onFinish(nil)
                 }
-                .foregroundStyle(.secondary)
                 .padding(.horizontal)
             }
         }
@@ -86,7 +87,7 @@ struct OnboardingView: View {
         GeometryReader { geo in
             let scale = min(1, geo.size.width / 370, geo.size.height / 450)
 
-            VennDiagram(tasks: draft.map { [$0] } ?? [], showsLabels: true)
+            VennDiagram(tasks: draft.map { [$0] } ?? [], showsLabels: true, yesMask: draft?.regionMask ?? 0)
                 .frame(width: 370, height: 450)
                 .scaleEffect(scale)
                 .position(x: geo.size.width / 2, y: geo.size.height / 2)
@@ -97,5 +98,4 @@ struct OnboardingView: View {
 
 #Preview {
     OnboardingView { _ in }
-        .preferredColorScheme(.dark)
 }

@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import Venn
 
@@ -16,6 +17,22 @@ struct VennGeometryTests {
     func firstSlotsAreDistinct(mask: Int) {
         let slots = (0..<3).map { VennGeometry.slot(mask: mask, index: $0) }
         #expect(Set(slots.map { "\($0.x),\($0.y)" }).count == 3)
+    }
+}
+
+struct LotusShapeTests {
+    /// The petals are exactly where two or three circles overlap. iOS 18 once drew only half of them.
+    @Test @MainActor func petalsAreWhereNeighbouringCirclesOverlap() {
+        let lotus = LotusShape().path(in: .zero)
+        for x in stride(from: CGFloat(-179), through: 180, by: 6) {
+            for y in stride(from: CGFloat(-179), through: 180, by: 6) {
+                let point = CGPoint(x: x, y: y)
+                let toEdge = VennGeometry.centers.map { abs(hypot(x - $0.center.x, y - $0.center.y) - VennGeometry.radius) }.min()!
+                guard toEdge > 0.5 else { continue } // Too close to call: curves are approximated.
+                let mask = VennGeometry.mask(at: point)
+                #expect(lotus.contains(point) == (2...3).contains(mask.nonzeroBitCount), "\(point)")
+            }
+        }
     }
 }
 

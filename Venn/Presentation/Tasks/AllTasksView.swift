@@ -21,6 +21,7 @@ struct AllTasksView: View {
                 ForEach(tasks) { task in
                     TaskCard(task: task, onComplete: { onComplete(task) }, onEdit: { onEdit(task) })
                         .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                         .swipeActions {
                             Button("Delete", role: .destructive) { onDelete(task) }
                             Button("Edit") { onEdit(task) }

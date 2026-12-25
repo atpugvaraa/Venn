@@ -8,7 +8,7 @@ struct VennApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(board: board)
-                .preferredColorScheme(.dark)
+                .fontDesign(.rounded)
         }
     }
 }

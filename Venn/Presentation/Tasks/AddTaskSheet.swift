@@ -81,7 +81,8 @@ struct AddTaskSheet: View {
                 .font(.title3)
                 .fontWeight(.semibold)
                 .frame(minWidth: 70, minHeight: 36)
-                .background(.blue, in: Capsule())
+                .foregroundStyle(Color.petalInk)
+                .background(Color.petal, in: Capsule())
                 .padding(.vertical, 4)
                 .contentShape(.rect)
         }

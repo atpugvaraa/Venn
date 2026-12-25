@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		AA0000000000000000000013 /* LiquidGlassKit in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000012 /* LiquidGlassKit */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		AA0000000000000000000010 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -39,6 +43,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA0000000000000000000013 /* LiquidGlassKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -89,6 +94,9 @@
 				7768AB092F8B463F00EFD2CD /* Venn */,
 			);
 			name = Venn;
+			packageProductDependencies = (
+				AA0000000000000000000012 /* LiquidGlassKit */,
+			);
 			productName = Venn;
 			productReference = 7768AB072F8B463F00EFD2CD /* Venn.app */;
 			productType = "com.apple.product-type.application";
@@ -137,6 +145,9 @@
 			);
 			mainGroup = 7768AAFE2F8B463F00EFD2CD;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				AA0000000000000000000011 /* XCLocalSwiftPackageReference "Packages/LiquidGlassKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 7768AB082F8B463F00EFD2CD /* Products */;
 			projectDirPath = "";
@@ -465,6 +476,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AA0000000000000000000011 /* XCLocalSwiftPackageReference "Packages/LiquidGlassKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/LiquidGlassKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AA0000000000000000000012 /* LiquidGlassKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LiquidGlassKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 
 	};
 	rootObject = 7768AAFF2F8B463F00EFD2CD /* Project object */;
