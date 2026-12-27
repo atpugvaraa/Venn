@@ -15,8 +15,6 @@ Nothing here has been entered in App Store Connect.
 | App Privacy | Data Not Collected |
 | Devices | iPhone |
 
-The two URLs work only after this branch is pushed and merged into `main`.
-
 ## Keywords (under 100 bytes)
 
 priority,todo,decide,venn diagram,focus,goals,passion,planner,tasks
@@ -49,4 +47,4 @@ Your task lands on a Venn diagram of four circles, placed by your answers. The c
 
 ## Screenshots
 
-`docs/screenshots/`, 1179 x 2556 (6.1-inch iPhone), with made-up demo tasks. Retake them if the look changes.
+`docs/screenshots/`, 1206 x 2622 (6.3-inch iPhone), with made-up demo tasks. Retake them if the look changes.
